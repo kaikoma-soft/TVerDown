@@ -118,8 +118,17 @@ class Main
       doc.xpath("//a").each do |tmp|
         if tmp[:href] =~ /series/
           url  = tmp[:href]
-          if tmp.at("img") != nil
+          if ( tmp2 = tmp.at("img")) != nil
             name = tmp.at("img")[:alt]
+            if name == nil or name == ""
+              tmp.search("div").each do |tmp3|
+                class_name = tmp3["class"]
+                if class_name =~ /^Title_root_/
+                  name = tmp3.text.strip
+                end
+              end
+            end
+            
             if name != "バナー"
               pl2[ url ] = Prog2.new( 0, cate, url, name )
             end
@@ -139,7 +148,6 @@ class Main
     buf1 = []                   # 標準出力向け
     buf2 = []                   # RSS 向け
     @db.open( tran: true ) do |db2|
-      now = Time.now.to_i
 
       # 追加の検出
       pl2.each_pair do |url, prog2 |
@@ -497,13 +505,15 @@ class Prog2
   #  ある場合 atime を更新
   #
   def urlCheck( db )
-    sql = "select atime from progList2 where url = ? "
+    sql = "select atime,title from progList2 where url = ? "
     tmp = db.execute( sql, @url )
     if tmp.size == 0
       return true
     else
-      sql = "update progList2 set atime = ? where url = ? "
-      db.execute( sql, Time.now.to_i, @url )
+      title = tmp[0][1]
+      newtitle = title == "" ? @title : title
+      sql = "update progList2 set atime = ?, title = ?  where url = ? "
+      db.execute( sql, Time.now.to_i, newtitle, @url  )
       puts("atime 更新 #{@title}") if $opt.v == true
     end
     return false

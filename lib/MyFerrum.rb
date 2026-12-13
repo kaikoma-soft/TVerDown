@@ -177,15 +177,5 @@ end
 
 if $0 == __FILE__
 
-  #
-  #   全
-  #
-  fn = File.join( ENV["HOME"], "data/TVerDown/Cache/67be56d8b1c73f1536e89dac3d6a9d00.html")
-  html = open(fn).read
-  doc = Nokogiri::HTML.parse(html)
-
-  DbDir = "."
-  mf = MyFerrum.new
-  pp  mf.motto( doc )
 
 end
